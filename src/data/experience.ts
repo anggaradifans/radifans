@@ -3,7 +3,7 @@ export interface Experience {
   position: string;
   duration: string;
   overview: string;
-  level: number;
+  featuredTechnologies: string[];
   description: string[];
   technologies: string[];
 }
@@ -13,8 +13,8 @@ export const experiences: Experience[] = [
     company: 'Tilaka Nusa Teknologi',
     position: 'Software Engineer',
     duration: 'July 2022 – Present',
-    overview: 'Building digital trust infrastructure for identity verification, electronic signatures, and compliance workflows.',
-    level: 4,
+    overview: 'Built backend services and integrated third-party APIs for identity verification, electronic signatures, and compliance workflows.',
+    featuredTechnologies: ['Node.js', 'Java', 'ActiveMQ', 'Redis'],
     description: [
       'Built scalable backend microservices with Node.js, Java-based frameworks (Spring Boot, Primefaces, Dropwizard), and Golang to handle high-concurrency workloads.',
       'Implemented asynchronous messaging with ActiveMQ and Redis caching to improve throughput and response times.',
@@ -29,8 +29,8 @@ export const experiences: Experience[] = [
     company: 'Tilaka Nusa Teknologi',
     position: 'Frontend Developer (Freelance)',
     duration: 'December 2021 – July 2022',
-    overview: 'Building digital trust infrastructure for identity verification, electronic signatures, and compliance workflows.',
-    level: 3,
+    overview: 'Built responsive dashboards and connected them to REST APIs for Tilaka’s digital trust products.',
+    featuredTechnologies: ['Vue/Nuxt.js', 'React/Next.js', 'TypeScript'],
     description: [
       'Built dashboard applications with Nuxt.js, turning design mockups into responsive, reusable components.',
       'Maintained and extended existing Next.js codebases, improving consistency across the product suite.',
@@ -43,7 +43,7 @@ export const experiences: Experience[] = [
     position: 'Software Engineer',
     duration: 'April 2020 – June 2022',
     overview: 'Building AI-enabled healthcare supply-chain and hospital operations tools.',
-    level: 2,
+    featuredTechnologies: ['Vue/Nuxt.js', 'Nest.js', 'GraphQL'],
     description: [
       'Developed and maintained high-performance front-end components using Vue.js and Nuxt.js, ensuring responsiveness and scalability.',
       'Architected efficient and secure RESTful APIs and GraphQL schemas using Nest.js and TypeScript.',
@@ -56,7 +56,7 @@ export const experiences: Experience[] = [
     position: 'Back End Developer',
     duration: 'August 2019 – April 2020',
     overview: 'Building HR, payroll, and lending tools that connect businesses with employees.',
-    level: 1,
+    featuredTechnologies: ['Node.js', 'Express.js', 'MongoDB'],
     description: [
       'Engineered backend services for a fintech startup.',
       'Implemented high-performance RESTful APIs using Node.js and Express.js.',

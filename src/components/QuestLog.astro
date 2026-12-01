@@ -1,55 +1,65 @@
 ---
-import { experiences } from '../data/experience';
+import { experiences, type Experience } from '../data/experience';
+
+const employers = new Map<string, Experience[]>();
+for (const role of experiences) {
+  const roles = employers.get(role.company) ?? [];
+  roles.push(role);
+  employers.set(role.company, roles);
+}
 ---
 
-<section id="quest" class="quest-section">
+<section id="experience" class="section experience-section">
   <div class="container">
-    <h2 class="section-heading reveal">Experience</h2>
+    <h2 class="section-heading">Experience</h2>
 
-    <div class="timeline">
-      <div class="timeline__rope" aria-hidden="true"></div>
-
-      {experiences.map((exp, i) => (
-        <article class="quest-entry reveal" data-index={i}>
-          <div class="quest-entry__node" aria-hidden="true">
-            <span class="font-display">{i + 1}</span>
+    <div class="exp-list">
+      {Array.from(employers).map(([company, roles]) => (
+        <article class="exp-company">
+          <div class="exp-company__header">
+            <h3 class="exp-company__name">{company}</h3>
+            <p class="exp-company__span font-mono">
+              {roles.length === 1
+                ? roles[0].duration
+                : `${roles[roles.length - 1].duration.split('–')[0].trim()} – ${roles[0].duration.split('–')[1]?.trim() ?? 'Present'}`}
+            </p>
           </div>
 
-          <div class="quest-card pixel-card">
-            <div class="quest-card__header">
-              <div>
-                <h3 class="quest-card__company font-display">{exp.company}</h3>
-                <p class="quest-card__meta font-mono">
-                  {exp.position} <span class="quest-card__duration">{exp.duration}</span>
+          <div class="exp-company__roles">
+            {roles.map((role) => (
+              <div class="exp-role">
+                <div class="exp-role__top">
+                  <h4 class="exp-role__position">{role.position}</h4>
+                  <span class="exp-role__duration font-mono">{role.duration}</span>
+                </div>
+
+                <p class="exp-role__overview">{role.overview}</p>
+
+                <p class="exp-role__stack font-mono">
+                  {role.featuredTechnologies.join(' · ')}
                 </p>
-                <p class="quest-card__overview">{exp.overview}</p>
+
+                <details class="exp-role__details">
+                  <summary>
+                    <span>Responsibilities &amp; full stack</span>
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <path d="M3 5.25L7 9.25L11 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+
+                  <div class="exp-role__expanded">
+                    <ul class="exp-role__bullets">
+                      {role.description.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                    <p class="exp-role__full-stack font-mono">
+                      {role.technologies.join(' · ')}
+                    </p>
+                  </div>
+                </details>
               </div>
-            </div>
-
-            <p class="quest-card__summary font-mono">Role {i + 1} of {experiences.length}</p>
-
-            <div class="quest-card__tech">
-              {exp.technologies.map((t) => (
-                <span class="chip">{t}</span>
-              ))}
-            </div>
-
-            <button
-              class="quest-card__toggle font-display"
-              data-target={`quest-details-${i}`}
-              aria-expanded="false"
-              aria-controls={`quest-details-${i}`}
-            >
-              Read Details
-            </button>
-
-            <div class="quest-details" id={`quest-details-${i}`} hidden>
-              <ul class="quest-card__desc">
-                {exp.description.map((item) => (
-                  <li><span class="desc-bullet font-mono">▸</span> {item}</li>
-                ))}
-              </ul>
-            </div>
+            ))}
           </div>
         </article>
       ))}
@@ -58,145 +68,142 @@ import { experiences } from '../data/experience';
 </section>
 
 <style>
-  .quest-section { background: var(--surface-container-low); }
+  .experience-section {
+    background: var(--bg-page);
+    padding-top: 0;
+  }
 
-  .timeline {
-    position: relative;
-    padding-left: 48px;
+  .exp-list {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .exp-company {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.4fr);
+    gap: var(--space-6) clamp(32px, 5vw, 72px);
+    padding-block: clamp(32px, 4.5vw, 52px);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .exp-company__name {
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .exp-company__span {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-subtle);
+  }
+
+  .exp-company__roles {
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
-  }
-  .timeline__rope {
-    position: absolute;
-    left: 16px;
-    top: 0; bottom: 0;
-    width: 6px;
-    background: repeating-linear-gradient(
-      to bottom,
-      var(--primary-container),
-      var(--primary-container) 10px,
-      var(--primary-fixed-dim) 10px,
-      var(--primary-fixed-dim) 20px
-    );
+    gap: var(--space-8);
   }
 
-  .quest-entry { position: relative; }
-  .quest-entry__node {
-    position: absolute;
-    left: -48px;
-    top: var(--space-6);
-    width: 38px; height: 38px;
-    background: var(--primary-container);
-    border: 3px solid var(--on-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--on-primary);
+  .exp-role + .exp-role {
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--hairline);
   }
 
-  .quest-card { transition: border-color 0.2s; }
-  .quest-card__header {
+  .exp-role__top {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
     flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
   }
-  .quest-card__company {
-    font-size: clamp(20px, 2.2vw, 28px);
-    font-weight: 800;
-    color: var(--primary-container);
-    margin-bottom: var(--space-2);
+
+  .exp-role__position {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .exp-role__duration {
+    font-size: 13px;
+    color: var(--ink-subtle);
+  }
+
+  .exp-role__overview {
+    margin-top: var(--space-2);
+    max-width: 64ch;
+    font-size: 15px;
+    color: var(--ink-muted);
     line-height: 1.6;
   }
-  .quest-card__meta { font-size: 18px; color: var(--on-surface-variant); }
-  .quest-card__duration {
-    color: var(--secondary-fixed-dim);
-    display: inline-block;
-    margin-left: var(--space-2);
-  }
-  .quest-card__overview {
-    max-width: 62ch;
+
+  .exp-role__stack {
     margin-top: var(--space-3);
-    color: var(--on-surface-variant);
+    font-size: 12px;
+    color: var(--ink-subtle);
+  }
+
+  .exp-role__details {
+    margin-top: var(--space-4);
+  }
+
+  .exp-role__details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
     font-size: 14px;
-    line-height: 1.55;
-  }
-
-  .quest-card__summary {
-    color: var(--on-surface-variant);
-    font-size: 13px;
-    margin-bottom: var(--space-4);
-  }
-
-  .quest-card__tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-bottom: var(--space-4);
-  }
-
-  .quest-card__toggle {
-    font-size: 13px;
-    color: var(--secondary-fixed-dim);
-    background: var(--surface-container-lowest);
-    border: 2px solid var(--secondary-container);
+    font-weight: 500;
+    color: var(--ink);
     cursor: pointer;
-    padding: 10px 12px;
-    min-height: 44px;
-    transition: color 0.15s;
-  }
-  .quest-card__toggle:hover { color: var(--primary-container); }
-  .quest-card__toggle[aria-expanded="true"] { color: var(--primary-container); }
-
-  .quest-details { margin-top: var(--space-4); }
-  .quest-card__desc {
     list-style: none;
+    user-select: none;
+    transition: color 0.2s var(--ease-out-expo);
+  }
+
+  .exp-role__details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .exp-role__details summary:hover {
+    color: var(--accent);
+  }
+
+  .exp-role__details summary svg {
+    transition: transform 0.25s var(--ease-out-expo);
+  }
+
+  .exp-role__details[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .exp-role__expanded {
+    margin-top: var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--hairline-strong);
+  }
+
+  .exp-role__bullets {
+    padding-left: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    border-top: 2px solid var(--outline-variant);
-    padding-top: var(--space-4);
-  }
-  .quest-card__desc li {
+    gap: 8px;
     font-size: 14px;
-    color: var(--on-surface-variant);
-    line-height: 1.7;
-    display: flex;
-    gap: var(--space-2);
-    align-items: flex-start;
-  }
-  .desc-bullet {
-    font-size: 18px;
-    color: var(--primary-container);
-    flex-shrink: 0;
-    line-height: 1.4;
+    color: var(--ink-muted);
+    max-width: 64ch;
   }
 
-  @media (max-width: 600px) {
-    .timeline { padding-left: 36px; }
-    .quest-entry__node { left: -36px; width: 30px; height: 30px; font-size: 12px; }
-    .quest-card {
-      padding: var(--space-6);
+  .exp-role__full-stack {
+    margin-top: var(--space-4);
+    font-size: 12px;
+    color: var(--ink-subtle);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 780px) {
+    .exp-company {
+      grid-template-columns: 1fr;
     }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.quest-card__toggle').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.dataset.target!;
-      const detail   = document.getElementById(targetId);
-      if (!detail) return;
-
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!isOpen));
-      detail.hidden = isOpen;
-      btn.textContent = isOpen ? 'Read Details' : 'Close Details';
-    });
-  });
-</script>

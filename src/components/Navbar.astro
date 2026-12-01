@@ -1,229 +1,307 @@
 ---
+export interface Props {
+  isSubpage?: boolean;
+}
+
+const { isSubpage = false } = Astro.props;
+const prefix = isSubpage ? '/' : '';
+
 const navLinks = [
-  { href: '#about',    label: 'About' },
-  { href: '#skills',   label: 'Skills' },
-  { href: '#quest',    label: 'Experience' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#contact',  label: 'Contact' },
+  { href: `${prefix}#work`,       label: 'Work' },
+  { href: `${prefix}#experience`, label: 'Experience' },
+  { href: `${prefix}#contact`,    label: 'Contact' },
 ];
 ---
 
-<nav class="navbar" role="navigation" aria-label="Main navigation">
+<header class="navbar" data-navbar>
   <div class="container navbar__inner">
-    <a href="/" class="navbar__logo" aria-label="radifans home">
-      <span>RADIFANS</span><span class="cursor-blink">_</span>
+    <a href="/" class="navbar__brand" aria-label="Angga Radifan Sumarna home">
+      <span class="navbar__brand-copy" aria-hidden="true">©</span>
+      <span>Angga Radifan</span>
     </a>
 
-    <ul class="navbar__links" role="list">
-      {navLinks.map((link) => (
-        <li>
-          <a class="navbar__link" href={link.href}>{link.label}</a>
-        </li>
-      ))}
-    </ul>
+    <nav aria-label="Primary navigation">
+      <ul class="navbar__links" role="list">
+        {navLinks.map((link) => (
+          <li>
+            <a class="navbar__link" href={link.href}>
+              <span>{link.label}</span>
+              <span class="navbar__dot" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
 
-    <button class="navbar__hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
-      <span class="navbar__hamburger-label">Menu</span>
-      <span></span><span></span><span></span>
+    <button
+      class="navbar__menu-btn"
+      id="menuOpenBtn"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobileDrawer"
+    >
+      <span class="navbar__menu-dot" aria-hidden="true"></span>
+      <span>Menu</span>
     </button>
   </div>
-</nav>
+</header>
 
-<div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-  <button class="mobile-drawer__close" id="drawerClose" aria-label="Close menu">Close</button>
-  <ul role="list">
+<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+<aside class="drawer" id="mobileDrawer" aria-label="Mobile navigation" inert>
+  <div class="drawer__top">
+    <span class="drawer__label font-mono">Navigation</span>
+    <button class="drawer__close" id="menuCloseBtn" type="button" aria-label="Close menu">
+      Close
+    </button>
+  </div>
+
+  <ul class="drawer__list" role="list">
+    <li><a class="drawer__link" href="/">Home</a></li>
     {navLinks.map((link) => (
-      <li><a class="mobile-drawer__link" href={link.href}>{link.label}</a></li>
+      <li><a class="drawer__link" href={link.href}>{link.label}</a></li>
     ))}
   </ul>
-</div>
-<div class="mobile-overlay" id="mobileOverlay"></div>
+</aside>
 
 <style>
   .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto 0;
     z-index: 100;
-    background: rgba(12, 14, 24, 0.94);
-    border-bottom: 2px solid var(--outline);
+    transition: background-color 0.28s var(--ease-out-expo), border-color 0.28s var(--ease-out-expo);
+    border-bottom: 1px solid transparent;
   }
+
+  .navbar[data-scrolled="true"] {
+    background: rgba(247, 246, 243, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: var(--hairline);
+  }
+
   .navbar__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 64px;
+    height: 76px;
   }
-  .navbar__logo {
-    font-family: var(--font-display);
-    font-size: clamp(14px, 1.4vw, 18px);
-    font-weight: 800;
-    color: var(--primary-container);
+
+  .navbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
     text-decoration: none;
-    letter-spacing: 0;
-    white-space: nowrap;
+    min-height: 44px;
   }
+
+  .navbar__brand-copy {
+    display: inline-block;
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+
+  .navbar__brand:hover .navbar__brand-copy {
+    transform: rotate(360deg);
+  }
+
   .navbar__links {
     display: flex;
+    align-items: center;
+    gap: var(--space-8);
     list-style: none;
-    gap: var(--space-1);
   }
-  .navbar__link {
-    font-family: var(--font-ui);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--on-surface-variant);
-    text-decoration: none;
-    padding: 6px 10px;
-    transition: color 0.15s;
-    position: relative;
-  }
-  .navbar__link:hover,
-  .navbar__link.active {
-    color: var(--primary-container);
-  }
-  .navbar__link.active::before { content: '['; }
-  .navbar__link.active::after { content: ']'; }
 
-  .navbar__hamburger {
+  .navbar__link {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 2px;
+  }
+
+  .navbar__dot {
+    position: absolute;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: scale(0);
+    transition: transform 0.25s var(--ease-out-expo);
+  }
+
+  .navbar__link:hover .navbar__dot,
+  .navbar__link[aria-current="location"] .navbar__dot {
+    transform: scale(1);
+  }
+
+  .navbar__menu-btn {
     display: none;
     align-items: center;
     gap: 8px;
-    background: var(--surface-container-low);
-    color: var(--primary-container);
-    border: 2px solid var(--outline);
-    cursor: pointer;
     min-height: 44px;
-    padding: 8px 10px;
-    font-family: var(--font-ui);
-    font-weight: 700;
-  }
-  .navbar__hamburger-label { width: auto; height: auto; background: transparent; }
-  .navbar__hamburger span {
-    display: block;
-    width: 24px;
-    height: 3px;
-    background: var(--primary-container);
-  }
-  .navbar__hamburger .navbar__hamburger-label {
-    width: auto;
-    height: auto;
-    background: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
   }
 
-  .mobile-drawer {
-    position: fixed;
-    top: 0;
-    right: -280px;
-    width: 280px;
-    height: 100dvh;
-    background: var(--surface-container-low);
-    border-left: 4px solid var(--outline);
-    z-index: 200;
-    padding: var(--space-8) var(--space-6);
-    transition: right 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
+  .navbar__menu-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
   }
-  .mobile-drawer.open { right: 0; }
-  .mobile-drawer ul { list-style: none; display: flex; flex-direction: column; gap: var(--space-4); }
-  .mobile-drawer__link {
-    font-family: var(--font-ui);
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--on-surface-variant);
-    text-decoration: none;
-    padding: var(--space-3) 0;
-    display: block;
-    border-bottom: 2px solid var(--outline-variant);
-    transition: color 0.15s;
-  }
-  .mobile-drawer__link:hover { color: var(--primary-container); }
-  .mobile-drawer__close {
-    font-family: var(--font-ui);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--secondary-fixed-dim);
-    background: var(--surface-container);
-    border: 2px solid var(--secondary-container);
-    cursor: pointer;
-    align-self: flex-end;
-    min-height: 44px;
-    padding: 8px 12px;
-  }
-  .mobile-overlay {
-    display: none;
+
+  .drawer-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 150;
+    z-index: 190;
+    background: rgba(28, 29, 32, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease-out-expo);
   }
-  .mobile-overlay.open { display: block; }
+
+  .drawer-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 200;
+    width: min(380px, 88vw);
+    height: 100dvh;
+    background: var(--bg-dark);
+    color: var(--ink-on-dark);
+    padding: var(--space-8) clamp(24px, 6vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+    transform: translateX(100%);
+    transition: transform 0.42s var(--ease-out-expo);
+  }
+
+  .drawer.is-open {
+    transform: translateX(0);
+  }
+
+  .drawer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--hairline-dark);
+  }
+
+  .drawer__label {
+    font-size: 12px;
+    color: var(--ink-on-dark-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .drawer__close {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    border: 1px solid var(--hairline-dark);
+    color: var(--ink-on-dark);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .drawer__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .drawer__link {
+    display: block;
+    padding: 18px 0;
+    font-size: clamp(28px, 7vw, 38px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--ink-on-dark);
+    text-decoration: none;
+    border-bottom: 1px solid var(--hairline-dark);
+    transition: padding-left 0.25s var(--ease-out-expo), color 0.25s var(--ease-out-expo);
+  }
+
+  .drawer__link:hover {
+    padding-left: 10px;
+    color: #FFFFFF;
+  }
 
   @media (max-width: 768px) {
-    .navbar__links   { display: none; }
-    .navbar__hamburger { display: inline-flex; }
+    .navbar__links {
+      display: none;
+    }
+    .navbar__menu-btn {
+      display: inline-flex;
+    }
   }
 </style>
 
 <script>
-  const links = document.querySelectorAll<HTMLAnchorElement>('.navbar__link');
-  const sections = document.querySelectorAll<HTMLElement>('section[id]');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          links.forEach((l) => l.classList.remove('active'));
-          const active = document.querySelector<HTMLAnchorElement>(`.navbar__link[href="#${e.target.id}"]`);
-          if (active) active.classList.add('active');
-        }
-      });
-    },
-    { threshold: 0.4 }
-  );
-  sections.forEach((s) => observer.observe(s));
+  const header = document.querySelector<HTMLElement>('[data-navbar]');
+  const openBtn = document.getElementById('menuOpenBtn');
+  const closeBtn = document.getElementById('menuCloseBtn');
+  const drawer = document.getElementById('mobileDrawer');
+  const overlay = document.getElementById('drawerOverlay');
 
-  const hamburger = document.getElementById('hamburger')!;
-  const drawer    = document.getElementById('mobileDrawer')!;
-  const overlay   = document.getElementById('mobileOverlay')!;
-  const close     = document.getElementById('drawerClose')!;
+  function updateScrollState() {
+    if (!header) return;
+    header.dataset.scrolled = String(window.scrollY > 24);
+  }
 
-  const openDrawer = () => {
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    drawer.setAttribute('aria-hidden', 'false');
-    close.focus();
-  };
-  const closeDrawer = () => {
-    drawer.classList.remove('open');
-    overlay.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    drawer.setAttribute('aria-hidden', 'true');
-    hamburger.focus();
-  };
+  updateScrollState();
+  window.addEventListener('scroll', updateScrollState, { passive: true });
 
-  hamburger.addEventListener('click', openDrawer);
-  close.addEventListener('click', closeDrawer);
-  overlay.addEventListener('click', closeDrawer);
-  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+  function openDrawer() {
+    if (!drawer || !overlay || !openBtn || !closeBtn) return;
+    drawer.classList.add('is-open');
+    overlay.classList.add('is-open');
+    drawer.inert = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    closeBtn.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawer || !overlay || !openBtn) return;
+    drawer.classList.remove('is-open');
+    overlay.classList.remove('is-open');
+    drawer.inert = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    openBtn.focus({ preventScroll: true });
+  }
+
+  openBtn?.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+  overlay?.addEventListener('click', closeDrawer);
+  drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeDrawer));
+
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
-    if (event.key !== 'Tab' || !drawer.classList.contains('open')) return;
-
-    const focusable = Array.from(drawer.querySelectorAll<HTMLElement>('button, a[href]'));
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+    if (event.key === 'Escape' && drawer?.classList.contains('is-open')) {
+      closeDrawer();
     }
   });
 </script>

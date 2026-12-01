@@ -1,22 +1,21 @@
 ---
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
-import { profile } from '../data/profile';
 
 export interface Props {
   title?: string;
   description?: string;
+  isSubpage?: boolean;
 }
 
 const {
-  title = 'Angga Radifan Sumarna | Full-Stack Software Engineer | radifans.my.id',
-  description = `Full-Stack Software Engineer with ${new Date().getFullYear() - 2019} years experience in React, Node.js, TypeScript. Building scalable fintech, healthcare, and e-commerce web applications.`,
+  title = 'Angga Radifan Sumarna — Software Engineer',
+  description = `Software Engineer with ${new Date().getFullYear() - 2019}+ years of experience building interfaces, APIs, and deployment workflows in digital trust, healthcare, and finance.`,
+  isSubpage = false,
 } = Astro.props;
 
-// Derived from `site` in astro.config.mjs so the canonical host is defined in exactly one place.
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageURL = new URL('/og-image.png', Astro.site).href;
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -24,15 +23,8 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style is:inline>
-      *, *::before, *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-    </style>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#11131e" />
+    <meta name="theme-color" content="#E8E7E3" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
@@ -42,7 +34,7 @@ const year = new Date().getFullYear();
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${title} — portfolio preview card`} />
+    <meta property="og:image:alt" content={`${title} — portfolio`} />
     <meta property="og:type" content="website" />
 
     <!-- Twitter -->
@@ -50,61 +42,45 @@ const year = new Date().getFullYear();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-    <meta name="twitter:image:alt" content={`${title} — portfolio preview card`} />
+    <meta name="twitter:image:alt" content={`${title} — portfolio`} />
 
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <link rel="preload" as="image" href="/images/gaming-room.webp" fetchpriority="high" />
 
-    <!-- Preconnect for fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     />
 
     <title>{title}</title>
   </head>
   <body>
-    <!-- Subtle CRT scanline overlay for the Aether Pixel direction. -->
-    <div class="scanline-overlay" aria-hidden="true"></div>
+    <Navbar isSubpage={isSubpage} />
 
-    <Navbar />
-
-    <main>
+    <main id="top">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <p><span class="font-mono">{profile.name}</span> · Software engineer building considered product systems.</p>
-        <p class="font-mono">© {year} · <a href={`mailto:${profile.email}`}>{profile.email}</a></p>
-      </div>
-    </footer>
 
     <script>
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              // XP bars
-              const bars = entry.target.querySelectorAll('.xp-bar-fill');
-              bars.forEach((bar) => bar.classList.add('animate'));
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      function updateJakartaClocks() {
+        const now = new Date();
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(now);
+
+        document.querySelectorAll<HTMLElement>('[data-jakarta-time]').forEach((el) => {
+          el.textContent = `${formatted} WIB`;
+        });
+      }
+
+      updateJakartaClocks();
+      setInterval(updateJakartaClocks, 30_000);
     </script>
   </body>
 </html>
-
-<style>
-  .site-footer { background: var(--surface-container-lowest); border-top: 2px solid var(--outline-variant); padding: var(--space-6) 0; }
-  .site-footer__inner { display: flex; justify-content: space-between; gap: var(--space-4); color: var(--on-surface-variant); font-size: 13px; }
-  .site-footer a { color: var(--primary-container); text-underline-offset: 3px; }
-  @media (max-width: 600px) { .site-footer__inner { flex-direction: column; } }
-</style>

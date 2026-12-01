@@ -1,203 +1,237 @@
 ---
 import { profile } from '../data/profile';
+
+const year = new Date().getFullYear();
 ---
 
-<section id="contact" class="contact-section">
-  <div class="container">
-    <h2 class="section-heading reveal">Contact</h2>
+<footer id="contact" class="closing">
+  <div class="container closing__inner">
+    <div class="closing__top">
+      <h2 class="closing__heading">Let’s work together</h2>
+      <p class="closing__note">
+        Open to senior software engineering roles and select full-stack collaborations.
+      </p>
+    </div>
 
-    <div class="contact-layout reveal">
-      <div class="contact-form-wrap pixel-card">
-        <p class="contact-form-wrap__sub font-mono">Send a message</p>
+    <div class="closing__divider">
+      <div class="closing__line" aria-hidden="true"></div>
+      <a href={`mailto:${profile.email}`} class="closing__orb" aria-label={`Email ${profile.email}`}>
+        <span>Get in touch</span>
+      </a>
+    </div>
 
-        <form class="contact-form" id="contactForm" novalidate>
-          <div class="form-group">
-            <label class="pixel-label" for="contact-name">Name</label>
-            <input
-              class="pixel-input"
-              type="text"
-              id="contact-name"
-              name="name"
-              placeholder="Your full name"
-              required
-              autocomplete="name"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="pixel-label" for="contact-email">Email address</label>
-            <input
-              class="pixel-input"
-              type="email"
-              id="contact-email"
-              name="email"
-              placeholder="your.email@example.com"
-              required
-              autocomplete="email"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="pixel-label" for="contact-message">Message</label>
-            <textarea
-              class="pixel-input"
-              id="contact-message"
-              name="message"
-              placeholder="Tell me about your project or opportunity..."
-              rows={5}
-              required
-            ></textarea>
-          </div>
-
-          <button type="submit" class="btn-primary contact-submit" id="submitBtn" data-idle-label="Send Message">
-            Send Message
-          </button>
-
-          <div class="contact-status" id="contactStatus" aria-live="polite" hidden>
-            <span class="contact-status__text font-mono" id="statusText"></span>
-          </div>
-        </form>
+    <div class="closing__actions">
+      <div class="closing__email-group">
+        <a href={`mailto:${profile.email}`} class="pill-btn pill-btn--ghost-dark">
+          {profile.email}
+        </a>
+        <button
+          type="button"
+          class="pill-btn pill-btn--ghost-dark"
+          id="copyEmailBtn"
+          data-email={profile.email}
+        >
+          Copy email
+        </button>
       </div>
 
-      <div class="contact-links">
-        <h3 class="contact-links__heading font-display">Quick Links</h3>
-
-        <a href={profile.cv} target="_blank" rel="noopener noreferrer" class="cta-link btn-primary" aria-label="View Angga's CV">
+      <div class="closing__links">
+        <a href={profile.cv} target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--ghost-dark">
           View CV
         </a>
-        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="cta-link btn-secondary" aria-label="LinkedIn profile">
-          LinkedIn
-        </a>
-        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="cta-link btn-secondary" aria-label="GitHub profile">
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--ghost-dark">
           GitHub
         </a>
-        <a href={`mailto:${profile.email}`} class="cta-link btn-secondary" aria-label="Send email">
-          Email
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn--ghost-dark">
+          LinkedIn
         </a>
       </div>
     </div>
+
+    <div class="closing__bottom">
+      <div class="closing__meta">
+        <div>
+          <span class="closing__meta-label font-mono">Version</span>
+          <span class="closing__meta-value font-mono">{year} © {profile.name}</span>
+        </div>
+        <div>
+          <span class="closing__meta-label font-mono">Local time</span>
+          <span class="closing__meta-value font-mono" data-jakarta-time>WIB</span>
+        </div>
+      </div>
+
+      <a href="#top" class="closing__top-link">
+        <span>Back to top</span>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 11.5V2.5M7 2.5L3 6.5M7 2.5L11 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
   </div>
-</section>
+</footer>
 
 <style>
-  .contact-section {
-    background: var(--surface-container-lowest);
-    padding-bottom: var(--space-24);
-  }
-  .contact-layout {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: var(--space-8);
-    align-items: start;
-    max-width: 900px;
-    margin: 0 auto;
+  .closing {
+    background: var(--bg-dark);
+    color: var(--ink-on-dark);
+    padding-top: clamp(72px, 10vw, 132px);
+    padding-bottom: clamp(32px, 4vw, 48px);
   }
 
-  .contact-form-wrap__sub {
-    font-size: 18px;
-    color: var(--secondary-fixed-dim);
-    margin-bottom: var(--space-6);
+  .closing__top {
+    max-width: 720px;
   }
-  .contact-form {
+
+  .closing__heading {
+    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.03;
+    color: var(--ink-on-dark);
+    text-wrap: balance;
+  }
+
+  .closing__note {
+    margin-top: var(--space-4);
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    color: var(--ink-on-dark-muted);
+    max-width: 48ch;
+  }
+
+  .closing__divider {
+    position: relative;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    margin-block: clamp(44px, 6vw, 72px);
+  }
+
+  .closing__line {
+    width: 100%;
+    height: 1px;
+    background: var(--hairline-dark);
+  }
+
+  .closing__orb {
+    position: absolute;
+    right: clamp(16px, 8vw, 96px);
+    width: clamp(128px, 13vw, 168px);
+    height: clamp(128px, 13vw, 168px);
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      transform 0.35s var(--ease-out-expo);
+  }
+
+  .closing__orb:hover {
+    background: var(--accent-hover);
+    transform: scale(1.06);
+  }
+
+  .closing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .closing__email-group,
+  .closing__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .closing__bottom {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--hairline-dark);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
     gap: var(--space-6);
   }
-  .form-group { display: flex; flex-direction: column; gap: var(--space-1); }
-  textarea.pixel-input { resize: vertical; min-height: 120px; font-family: var(--font-mono); }
-  .contact-submit { width: 100%; justify-content: center; font-size: 13px; }
 
-  .contact-status {
-    padding: var(--space-3);
-    background: var(--surface-container);
-    border: 2px solid var(--outline);
+  .closing__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-10);
   }
-  .contact-status__text { font-size: 16px; }
-  .contact-status.success { border-color: var(--primary-container); }
-  .contact-status.success .contact-status__text { color: var(--primary-container); }
-  .contact-status.error   { border-color: var(--error); }
-  .contact-status.error   .contact-status__text { color: var(--error); }
 
-  .contact-links {
+  .closing__meta > div {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-8);
+    gap: 4px;
   }
-  .contact-links__heading {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--on-surface-variant);
-    margin-bottom: var(--space-2);
-  }
-  .cta-link { width: 100%; justify-content: center; }
 
-  @media (max-width: 768px) {
-    .contact-layout { grid-template-columns: 1fr; }
-    .contact-links { padding-top: 0; }
-    .contact-submit,
-    .cta-link {
-      min-height: 44px;
+  .closing__meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .closing__meta-value {
+    font-size: 13px;
+    color: var(--ink-on-dark);
+  }
+
+  .closing__top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-on-dark-muted);
+    text-decoration: none;
+    transition: color 0.2s var(--ease-out-expo);
+  }
+
+  .closing__top-link:hover {
+    color: var(--ink-on-dark);
+  }
+
+  @media (max-width: 680px) {
+    .closing__divider {
+      margin-block: 56px;
+    }
+
+    .closing__orb {
+      right: 0;
+      width: 116px;
+      height: 116px;
+      font-size: 14px;
     }
   }
 </style>
 
 <script>
-  const form     = document.getElementById('contactForm') as HTMLFormElement;
-  const btn      = document.getElementById('submitBtn') as HTMLButtonElement;
-  const statusEl = document.getElementById('contactStatus') as HTMLDivElement;
-  const statusTx = document.getElementById('statusText') as HTMLSpanElement;
+  const copyBtn = document.getElementById('copyEmailBtn') as HTMLButtonElement | null;
+  if (copyBtn) {
+    const email = copyBtn.dataset.email ?? '';
+    let timeoutId = 0;
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(form);
-    const name = String(formData.get('name') || '').trim();
-    const email = String(formData.get('email') || '').trim();
-    const message = String(formData.get('message') || '').trim();
-
-    statusEl.hidden = false;
-    statusEl.className = 'contact-status';
-    if (!name || !email || !message) {
-      statusEl.classList.add('error');
-      statusTx.textContent = 'Name, email, and message are required.';
-      return;
-    }
-    if (!email.includes('@')) {
-      statusEl.classList.add('error');
-      statusTx.textContent = 'Use a valid email address.';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
-
-    const body = { name, email, message };
-
-    try {
-      const res = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-
-      statusEl.hidden = false;
-      statusEl.className = 'contact-status';
-      if (res.ok) {
-        statusEl.classList.add('success');
-        statusTx.textContent = 'Message sent. I will get back to you soon.';
-        form.reset();
-      } else {
-        const errorData = await res.json();
-        statusEl.classList.add('error');
-        statusTx.textContent = errorData.error || 'Transmission failed. Please try again.';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.textContent = 'Copied';
+      } catch {
+        copyBtn.textContent = email;
       }
-    } catch {
-      statusEl.hidden = false;
-      statusEl.classList.add('error');
-      statusTx.textContent = 'Transmission failed. Please try again.';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = btn.dataset.idleLabel || 'Send Message';
-    }
-  });
+      clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(() => {
+        copyBtn.textContent = 'Copy email';
+      }, 2200);
+    });
+  }
 </script>

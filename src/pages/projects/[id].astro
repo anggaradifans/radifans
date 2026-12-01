@@ -1,0 +1,513 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Contact from '../../components/Contact.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  nextProject: Project;
+}
+
+const { project, nextProject } = Astro.props;
+const [leadScreenshot, ...otherScreenshots] = project.screenshots ?? [];
+const heroMedia = leadScreenshot ?? (project.workflowProof && {
+  src: project.workflowProof.src,
+  alt: project.workflowProof.alt,
+  label: project.workflowProof.title,
+  width: 900,
+  height: 688,
+});
+---
+
+<Layout
+  title={`${project.title} — Angga Radifan Sumarna`}
+  description={project.description}
+  isSubpage={true}
+>
+  <article class="case-study">
+    <header class="case-hero">
+      <div class="container">
+        <a href="/#work" class="case-back">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M11.5 7H2.5M2.5 7L6.5 3M2.5 7L6.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Selected work</span>
+        </a>
+
+        <h1 class="case-hero__title">{project.title}</h1>
+        <p class="case-hero__lead">{project.longDescription}</p>
+
+        <div class="case-hero__actions">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn pill-btn--primary"
+            >
+              <span>{project.liveLabel ?? 'Open live site'}</span>
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.75M10.5 3.5V9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`pill-btn ${project.liveUrl ? 'pill-btn--outline' : 'pill-btn--primary'}`}
+            >
+              <span>View source</span>
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.75M10.5 3.5V9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
+          {project.related && (
+            <a href={`/projects/${project.related.id}`} class="pill-btn pill-btn--outline">
+              <span>{project.related.label}</span>
+            </a>
+          )}
+        </div>
+
+        <dl class="case-meta">
+          <div>
+            <dt class="font-mono">Scope</dt>
+            <dd>{project.menuDetail}</dd>
+          </div>
+          <div>
+            <dt class="font-mono">Category</dt>
+            <dd>{project.category}</dd>
+          </div>
+          <div>
+            <dt class="font-mono">Repository</dt>
+            <dd>{project.repositoryVisibility === 'private' ? 'Private' : 'Public on GitHub'}</dd>
+          </div>
+          <div>
+            <dt class="font-mono">Stack</dt>
+            <dd class="font-mono case-meta__stack">{project.technologies.join(' · ')}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    {heroMedia && (
+      <section class="case-stage">
+        <div class="container">
+          <figure class="case-figure">
+            <a
+              href={heroMedia.src}
+              class="case-figure__link"
+              data-lightbox
+              data-alt={heroMedia.alt}
+              aria-label={`Enlarge ${heroMedia.label}`}
+            >
+              <img
+                src={heroMedia.src}
+                alt={heroMedia.alt}
+                width={heroMedia.width}
+                height={heroMedia.height}
+                decoding="async"
+              />
+            </a>
+            <figcaption class="case-figure__caption">
+              <span>{heroMedia.label}</span>
+              <span class="font-mono">Click to enlarge</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    )}
+
+    {project.workflow && (
+      <section class="case-section">
+        <div class="container">
+          <h2 class="case-section__heading">Pipeline</h2>
+          <ol class="case-workflow">
+            {project.workflow.map((step, i) => (
+              <li class="case-workflow__step">
+                <span class="case-workflow__num font-mono">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <strong>{step.label}</strong>
+                  <p>{step.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          {project.workflowProof && (
+            <p class="case-workflow__note">{project.workflowProof.description}</p>
+          )}
+        </div>
+      </section>
+    )}
+
+    <section class="case-section">
+      <div class="container case-columns">
+        <div>
+          <h2 class="case-section__heading">Key features</h2>
+          <ul class="case-list">
+            {project.features.map((feature) => (
+              <li>{feature}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="case-section__heading">Highlights</h2>
+          <ul class="case-list">
+            {project.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {otherScreenshots.length > 0 && (
+      <section class="case-section">
+        <div class="container">
+          <h2 class="case-section__heading">Screens</h2>
+          <div class="case-gallery">
+            {otherScreenshots.map((shot) => (
+              <figure class="case-figure">
+                <a
+                  href={shot.src}
+                  class="case-figure__link"
+                  data-lightbox
+                  data-alt={shot.alt}
+                  aria-label={`Enlarge ${shot.label}`}
+                >
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+                <figcaption class="case-figure__caption">
+                  <span>{shot.label}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="case-next">
+      <div class="container">
+        <a href={`/projects/${nextProject.id}`} class="case-next__link">
+          <span class="case-next__label font-mono">Next project</span>
+          <span class="case-next__title">{nextProject.title}</span>
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <dialog class="lightbox" id="caseLightbox" aria-label="Expanded screenshot">
+    <div class="lightbox__bar">
+      <button type="button" class="pill-btn pill-btn--ghost-dark" id="lightboxClose">Close</button>
+    </div>
+    <img id="lightboxImg" src="" alt="" />
+  </dialog>
+
+  <Contact />
+</Layout>
+
+<style>
+  .case-hero {
+    background: var(--bg-hero);
+    padding-top: clamp(112px, 14vh, 160px);
+    padding-bottom: clamp(48px, 6vw, 72px);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .case-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    margin-bottom: var(--space-6);
+    transition: color 0.2s var(--ease-out-expo);
+  }
+
+  .case-back:hover {
+    color: var(--ink);
+  }
+
+  .case-hero__title {
+    font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--ink);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  .case-hero__lead {
+    margin-top: var(--space-5);
+    max-width: 64ch;
+    font-size: clamp(1rem, 1.6vw, 1.1875rem);
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+
+  .case-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .case-meta {
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-5) var(--space-8);
+  }
+
+  .case-meta dt {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-subtle);
+    margin-bottom: 6px;
+  }
+
+  .case-meta dd {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .case-meta__stack {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: var(--ink-muted) !important;
+    line-height: 1.6;
+  }
+
+  .case-stage {
+    padding-top: clamp(48px, 6vw, 80px);
+  }
+
+  .case-section {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  .case-section__heading {
+    font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: var(--space-6);
+  }
+
+  .case-figure {
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .case-figure__link {
+    display: block;
+    cursor: zoom-in;
+    background: var(--bg-surface);
+  }
+
+  .case-figure__link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 680px;
+    object-fit: contain;
+    background: #F2F1ED;
+  }
+
+  .case-figure__caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 12px 18px;
+    border-top: 1px solid var(--hairline);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .case-workflow {
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .case-workflow__step {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) var(--space-5) 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .case-workflow__num {
+    font-size: 12px;
+    color: var(--ink-subtle);
+    padding-top: 3px;
+  }
+
+  .case-workflow__step strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .case-workflow__step p {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .case-workflow__note {
+    margin-top: var(--space-5);
+    max-width: 64ch;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  .case-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10) clamp(32px, 5vw, 72px);
+  }
+
+  .case-list {
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .case-list li {
+    padding-block: 14px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  .case-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: var(--space-6);
+  }
+
+  .case-next {
+    padding-block: clamp(64px, 9vw, 112px);
+  }
+
+  .case-next__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--hairline);
+    text-decoration: none;
+    color: var(--ink);
+    transition: opacity 0.25s var(--ease-out-expo);
+  }
+
+  .case-next__link:hover {
+    opacity: 0.7;
+  }
+
+  .case-next__label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-subtle);
+  }
+
+  .case-next__title {
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .lightbox {
+    width: min(1140px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: var(--space-5);
+    background: var(--bg-dark);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--hairline-dark);
+    border-radius: var(--radius-md);
+  }
+
+  .lightbox::backdrop {
+    background: rgba(28, 29, 32, 0.82);
+  }
+
+  .lightbox__bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-4);
+  }
+
+  .lightbox img {
+    display: block;
+    width: 100%;
+    max-height: calc(100dvh - 140px);
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (max-width: 780px) {
+    .case-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('caseLightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lightboxImg') as HTMLImageElement | null;
+  const closeBtn = document.getElementById('lightboxClose');
+
+  if (dialog && img) {
+    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        img.src = link.href;
+        img.alt = link.dataset.alt ?? '';
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
