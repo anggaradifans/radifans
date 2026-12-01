@@ -7,7 +7,18 @@ const year = new Date().getFullYear();
 <footer id="contact" class="closing">
   <div class="container closing__inner">
     <div class="closing__top">
-      <h2 class="closing__heading">Let’s work together</h2>
+      <div class="closing__headline-row">
+        <img
+          src="/images/hero-portrait.jpg"
+          alt=""
+          class="closing__avatar"
+          width="76"
+          height="76"
+          loading="lazy"
+          decoding="async"
+        />
+        <h2 class="closing__heading">Let’s work together</h2>
+      </div>
       <p class="closing__note">
         Open to senior software engineering roles and select full-stack collaborations.
       </p>
@@ -79,11 +90,27 @@ const year = new Date().getFullYear();
   }
 
   .closing__top {
-    max-width: 720px;
+    max-width: 780px;
+  }
+
+  .closing__headline-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 28px);
+  }
+
+  .closing__avatar {
+    width: clamp(56px, 6.5vw, 84px);
+    height: clamp(56px, 6.5vw, 84px);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    flex-shrink: 0;
+    background: #999D9E;
   }
 
   .closing__heading {
-    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    font-size: clamp(2.35rem, 6vw, 5.25rem);
     font-weight: 500;
     letter-spacing: -0.035em;
     line-height: 1.03;
@@ -92,7 +119,7 @@ const year = new Date().getFullYear();
   }
 
   .closing__note {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
     font-size: clamp(1rem, 1.6vw, 1.125rem);
     color: var(--ink-on-dark-muted);
     max-width: 48ch;

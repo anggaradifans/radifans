@@ -1,7 +1,7 @@
 # DESIGN.md — Radifans Editorial Minimal Design System
 
 > Direction: **Editorial Minimal / Architectural Engineer Portfolio**  
-> Reference benchmark: Dennis Snellenberg–inspired rhythm & restraint, typography-led (no hero portrait)  
+> Reference benchmark: Dennis Snellenberg–inspired rhythm & restraint, full-bleed portrait hero variant  
 > Mode: **Light-first with Deep Charcoal closing band**
 
 ---
